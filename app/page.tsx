@@ -221,12 +221,18 @@ export default function HomePage() {
             className={styles.textarea}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
             placeholder="Type here"
             disabled={busy}
           />
         </label>
         <button className={styles.primary} type="submit" disabled={busy}>
-          Add
+          Add <span className={styles.shortcut}>⌘↵</span>
         </button>
       </form>
 
