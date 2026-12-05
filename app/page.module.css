@@ -230,6 +230,12 @@
   align-items: center;
 }
 
+.topBarActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .linkBtn {
   font: inherit;
   background: none;
@@ -238,6 +244,11 @@
   cursor: pointer;
   text-decoration: underline;
   font-size: 0.875rem;
+}
+
+.linkBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .empty {

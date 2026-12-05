@@ -171,12 +171,22 @@ export default function HomePage() {
 
   return (
     <main className={styles.main}>
-      <div className={styles.topBar}>
+      <header className={styles.topBar}>
         <p className={styles.eyebrow}>What's next?</p>
-        <button type="button" className={styles.linkBtn} onClick={logout}>
-          Log out
-        </button>
-      </div>
+        <div className={styles.topBarActions}>
+          <button
+            type="button"
+            className={styles.linkBtn}
+            disabled={busy || loading}
+            onClick={() => planAction("refresh")}
+          >
+            Refresh plan
+          </button>
+          <button type="button" className={styles.linkBtn} onClick={logout}>
+            Log out
+          </button>
+        </div>
+      </header>
 
       <section className={styles.card}>
         {loading ? (
@@ -195,14 +205,6 @@ export default function HomePage() {
                 onClick={() => planAction("done")}
               >
                 Done
-              </button>
-              <button
-                type="button"
-                className={styles.secondary}
-                disabled={busy}
-                onClick={() => planAction("refresh")}
-              >
-                Refresh plan
               </button>
             </div>
           </>
