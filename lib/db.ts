@@ -26,6 +26,7 @@ function throwIf(error: { message: string; code?: string; details?: string; hint
 }
 
 export async function listTodos(): Promise<Todo[]> {
+  await deleteStaleDoneTodos();
   const { data, error } = await db()
     .from("todos")
     .select("*")
@@ -92,9 +93,13 @@ export async function updateTodo(
     >
   >,
 ): Promise<Todo> {
+  const row: typeof patch & { completed_at?: string | null } = { ...patch };
+  if (typeof patch.is_done === "boolean") {
+    row.completed_at = patch.is_done ? new Date().toISOString() : null;
+  }
   const { data, error } = await db()
     .from("todos")
-    .update(patch)
+    .update(row)
     .eq("id", id)
     .select("*")
     .single();
@@ -104,6 +109,19 @@ export async function updateTodo(
 
 export async function deleteTodo(id: string): Promise<void> {
   const { error } = await db().from("todos").delete().eq("id", id);
+  throwIf(error);
+}
+
+/** Drop done todos older than `days` (default 7). Cascade removes children. */
+export async function deleteStaleDoneTodos(days = 7): Promise<void> {
+  const cutoff = new Date(
+    Date.now() - days * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  const { error } = await db()
+    .from("todos")
+    .delete()
+    .eq("is_done", true)
+    .lt("completed_at", cutoff);
   throwIf(error);
 }
 

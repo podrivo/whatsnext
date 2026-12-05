@@ -9,12 +9,15 @@ create table if not exists todos (
   estimate_minutes int,
   due_at timestamptz,
   is_done boolean not null default false,
+  completed_at timestamptz,
   created_at timestamptz not null default now(),
   parent_id uuid references todos(id) on delete cascade
 );
 
 create index if not exists todos_parent_id_idx on todos(parent_id);
 create index if not exists todos_is_done_idx on todos(is_done);
+create index if not exists todos_completed_at_idx on todos(completed_at)
+  where is_done = true;
 
 create table if not exists daily_plans (
   day date primary key,

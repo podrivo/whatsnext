@@ -46,11 +46,17 @@ export default function HomePage() {
   }, [load]);
 
   const roots = useMemo(
-    () => todos.filter((t) => !t.parent_id),
+    () =>
+      todos
+        .filter((t) => !t.parent_id)
+        .sort((a, b) => Number(a.is_done) - Number(b.is_done)),
     [todos],
   );
   const childrenOf = useCallback(
-    (id: string) => todos.filter((t) => t.parent_id === id),
+    (id: string) =>
+      todos
+        .filter((t) => t.parent_id === id)
+        .sort((a, b) => Number(a.is_done) - Number(b.is_done)),
     [todos],
   );
 

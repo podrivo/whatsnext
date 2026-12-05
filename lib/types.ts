@@ -6,6 +6,7 @@ export type Todo = {
   estimate_minutes: number | null;
   due_at: string | null;
   is_done: boolean;
+  completed_at: string | null;
   created_at: string;
   parent_id: string | null;
 };
