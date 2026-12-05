@@ -27,16 +27,13 @@ export async function computeAndStore(force: boolean): Promise<DailyPlan> {
 }
 
 export async function loadTodayPlan(): Promise<{
-  plan: DailyPlan;
+  plan: DailyPlan | null;
   todo: Todo | null;
   day: string;
 }> {
   const day = todayKey();
-  let plan = await getPlan(day);
-  if (!plan) {
-    plan = await computeAndStore(false);
-  }
-  const todo = plan.recommended_todo_id
+  const plan = await getPlan(day);
+  const todo = plan?.recommended_todo_id
     ? await getTodo(plan.recommended_todo_id)
     : null;
   return { plan, todo, day };

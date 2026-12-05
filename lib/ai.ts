@@ -226,7 +226,9 @@ export async function recommendNext(
   openTodos: Todo[],
   opts?: { excludeIds?: string[] },
 ): Promise<RecommendResult> {
-  const weather = await fetchWeatherLine();
+  // LLM + weather — paused for now (uncomment to restore)
+  // const weather = await fetchWeatherLine();
+  const weather = "skipped";
   const day = todayKey();
   const weekday = weekdayName();
   const work = inWorkHours();
@@ -254,42 +256,42 @@ export async function recommendNext(
     };
   }
 
-  const list = candidates
-    .map(
-      (t) =>
-        `- id=${t.id} | ${t.title} | importance=${t.importance} | est=${t.estimate_minutes ?? "?"}m | parent=${t.parent_id ?? "root"}`,
-    )
-    .join("\n");
-
-  const prompt = `Pick the single best next todo for right now.
-Return ONLY JSON: {"todoId":string,"headline":string}
-
-headline: short human title (can match the todo title).
-Never mention internal fields, variable names, scores, flags, or system context (no "importance", "workHours", "candidates", "child task", "fallback").
-
-Prefer higher priority, concrete child tasks over vague parents, and work-ish tasks during work hours.
-Context: ${contextSummary}
-Todos:
-${list}`;
-
-  try {
-    const text = await chatJson(prompt, 400);
-    const parsed = parseJson<{
-      todoId?: string;
-      headline?: string;
-    }>(text, {});
-    const match = candidates.find((t) => t.id === parsed.todoId);
-    if (match) {
-      return {
-        todoId: match.id,
-        headline: parsed.headline?.trim() || match.title,
-        rationale: "",
-        contextSummary,
-      };
-    }
-  } catch (e) {
-    console.error("[recommend]", e);
-  }
+  // const list = candidates
+  //   .map(
+  //     (t) =>
+  //       `- id=${t.id} | ${t.title} | importance=${t.importance} | est=${t.estimate_minutes ?? "?"}m | parent=${t.parent_id ?? "root"}`,
+  //   )
+  //   .join("\n");
+  //
+  // const prompt = `Pick the single best next todo for right now.
+  // Return ONLY JSON: {"todoId":string,"headline":string}
+  //
+  // headline: short human title (can match the todo title).
+  // Never mention internal fields, variable names, scores, flags, or system context (no "importance", "workHours", "candidates", "child task", "fallback").
+  //
+  // Prefer higher priority, concrete child tasks over vague parents, and work-ish tasks during work hours.
+  // Context: ${contextSummary}
+  // Todos:
+  // ${list}`;
+  //
+  // try {
+  //   const text = await chatJson(prompt, 400);
+  //   const parsed = parseJson<{
+  //     todoId?: string;
+  //     headline?: string;
+  //   }>(text, {});
+  //   const match = candidates.find((t) => t.id === parsed.todoId);
+  //   if (match) {
+  //     return {
+  //       todoId: match.id,
+  //       headline: parsed.headline?.trim() || match.title,
+  //       rationale: "",
+  //       contextSummary,
+  //     };
+  //   }
+  // } catch (e) {
+  //   console.error("[recommend]", e);
+  // }
 
   const fallback = [...candidates].sort(
     (a, b) => b.importance - a.importance,
