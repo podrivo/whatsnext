@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import styles from "./page.module.css";
 import type { DailyPlan, Todo } from "@/lib/types";
 
@@ -11,13 +12,10 @@ export default function HomePage() {
   const [plan, setPlan] = useState<DailyPlan | null>(null);
   const [planTodo, setPlanTodo] = useState<Todo | null>(null);
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    setError(null);
     try {
       const [todosRes, planRes] = await Promise.all([
         fetch("/api/todos"),
@@ -35,7 +33,7 @@ export default function HomePage() {
       setPlan(planData.plan ?? null);
       setPlanTodo(planData.todo ?? null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Load failed");
+      toast.error(e instanceof Error ? e.message : "Load failed");
     } finally {
       setLoading(false);
     }
@@ -68,7 +66,6 @@ export default function HomePage() {
       .filter(Boolean);
     if (lines.length === 0) return;
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch("/api/todos", {
         method: "POST",
@@ -79,20 +76,11 @@ export default function HomePage() {
       if (!res.ok) throw new Error(formatApiError(data, "Add failed"));
       setTodos(data.todos ?? []);
       setDraft("");
-      setInfo(null);
-      // AI decompose banner — paused with server-side split
-      // if (Array.isArray(data.decompose) && data.decompose.length > 0) {
-      //   const summary = data.decompose
-      //     .map(
-      //       (d: { title: string; status: string; reason: string }) =>
-      //         `“${d.title}”: ${d.status} — ${d.reason}`,
-      //     )
-      //     .join("\n");
-      //   setError(null);
-      //   setInfo(summary);
-      // }
+      toast.success(
+        lines.length === 1 ? "Todo added" : `${lines.length} todos added`,
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Add failed");
+      toast.error(err instanceof Error ? err.message : "Add failed");
     } finally {
       setBusy(false);
     }
@@ -100,7 +88,6 @@ export default function HomePage() {
 
   async function toggleDone(todo: Todo) {
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch("/api/todos", {
         method: "PATCH",
@@ -110,8 +97,9 @@ export default function HomePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(formatApiError(data, "Update failed"));
       setTodos(data.todos ?? []);
+      toast.success(todo.is_done ? "Marked not done" : "Marked done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed");
+      toast.error(err instanceof Error ? err.message : "Update failed");
     } finally {
       setBusy(false);
     }
@@ -119,7 +107,6 @@ export default function HomePage() {
 
   async function removeTodo(id: string) {
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch(`/api/todos?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -127,8 +114,9 @@ export default function HomePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(formatApiError(data, "Delete failed"));
       setTodos(data.todos ?? []);
+      toast.success("Todo deleted");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
+      toast.error(err instanceof Error ? err.message : "Delete failed");
     } finally {
       setBusy(false);
     }
@@ -136,7 +124,6 @@ export default function HomePage() {
 
   async function renameTodo(id: string, title: string) {
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch("/api/todos", {
         method: "PATCH",
@@ -146,8 +133,9 @@ export default function HomePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(formatApiError(data, "Rename failed"));
       setTodos(data.todos ?? []);
+      toast.success("Todo updated");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Rename failed");
+      toast.error(err instanceof Error ? err.message : "Rename failed");
       throw err;
     } finally {
       setBusy(false);
@@ -156,7 +144,6 @@ export default function HomePage() {
 
   async function planAction(action: "done" | "refresh") {
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch("/api/plan", {
         method: "POST",
@@ -171,9 +158,12 @@ export default function HomePage() {
         const todosRes = await fetch("/api/todos");
         const todosData = await todosRes.json();
         if (todosRes.ok) setTodos(todosData.todos ?? []);
+        toast.success("Marked done — next plan ready");
+      } else {
+        toast.success("Plan refreshed");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Plan failed");
+      toast.error(err instanceof Error ? err.message : "Plan failed");
     } finally {
       setBusy(false);
     }
@@ -192,9 +182,6 @@ export default function HomePage() {
           Log out
         </button>
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
-      {info && <p className={styles.info}>{info}</p>}
 
       <section className={styles.card}>
         {loading ? (
