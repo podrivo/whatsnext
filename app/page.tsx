@@ -321,6 +321,7 @@ function TodoRow({
   onRename: (id: string, title: string) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [titleDraft, setTitleDraft] = useState(todo.title);
 
   useEffect(() => {
@@ -355,13 +356,6 @@ function TodoRow({
     <li
       className={`${styles.item} ${todo.is_done && !editing ? styles.itemDone : ""} ${className ?? ""}`}
     >
-      <input
-        className={styles.check}
-        type="checkbox"
-        checked={todo.is_done}
-        disabled={busy || editing}
-        onChange={() => onToggle(todo)}
-      />
       <div className={styles.itemBody}>
         {editing ? (
           <input
@@ -404,8 +398,35 @@ function TodoRow({
             Cancel
           </button>
         </div>
+      ) : confirmingDelete ? (
+        <div className={styles.itemActions}>
+          <button
+            type="button"
+            className={styles.danger}
+            disabled={busy}
+            onClick={() => onRemove(todo.id)}
+          >
+            Confirm
+          </button>
+          <button
+            type="button"
+            className={styles.edit}
+            disabled={busy}
+            onClick={() => setConfirmingDelete(false)}
+          >
+            Cancel
+          </button>
+        </div>
       ) : (
         <div className={styles.itemActions}>
+          <button
+            type="button"
+            className={styles.edit}
+            disabled={busy}
+            onClick={() => onToggle(todo)}
+          >
+            {todo.is_done ? "Undo" : "Done"}
+          </button>
           <button
             type="button"
             className={styles.edit}
@@ -418,7 +439,7 @@ function TodoRow({
             type="button"
             className={styles.danger}
             disabled={busy}
-            onClick={() => onRemove(todo.id)}
+            onClick={() => setConfirmingDelete(true)}
           >
             Delete
           </button>
