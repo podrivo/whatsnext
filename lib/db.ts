@@ -29,7 +29,7 @@ export async function listTodos(): Promise<Todo[]> {
   const { data, error } = await db()
     .from("todos")
     .select("*")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: false });
   throwIf(error);
   return (data ?? []) as Todo[];
 }
