@@ -22,15 +22,14 @@
 }
 
 .headline {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.5rem;
+  font-size: 24px;
   font-weight: 600;
   color: #1c1917;
   margin-bottom: 16px;
 }
 
 .meta {
-  font-size: 0.875rem;
+  font-size: 12px;
   color: #78716c;
   margin-bottom: 16px;
 }
@@ -46,7 +45,7 @@
 .edit,
 .danger {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 16px;
   padding: 10px 16px;
   border-radius: 8px;
   border: 1px solid transparent;
@@ -71,7 +70,7 @@
 .shortcut {
   margin-left: 6px;
   opacity: 0.55;
-  font-size: 0.8em;
+  font-size: 12px;
 }
 
 .primary:disabled,
@@ -96,7 +95,7 @@
 .danger {
   background: transparent;
   padding: 4px 8px;
-  font-size: 0.8rem;
+  font-size: 12px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.12s ease;
@@ -139,7 +138,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: 16px;
   color: #44403c;
 }
 
@@ -160,7 +159,7 @@
 
 .error {
   color: #b91c1c;
-  font-size: 0.9rem;
+  font-size: 16px;
   line-height: 1.4;
   padding: 12px 14px;
   background: #fef2f2;
@@ -172,7 +171,7 @@
 
 .info {
   color: #44403c;
-  font-size: 0.9rem;
+  font-size: 16px;
   line-height: 1.4;
   padding: 12px 14px;
   background: #f5f5f4;
@@ -229,7 +228,7 @@
 }
 
 .itemMeta {
-  font-size: 0.8rem;
+  font-size: 12px;
   color: #a8a29e;
   margin-top: 2px;
 }
@@ -253,7 +252,7 @@
   color: #78716c;
   cursor: pointer;
   text-decoration: underline;
-  font-size: 0.875rem;
+  font-size: 12px;
 }
 
 .linkBtn:disabled {
@@ -263,6 +262,6 @@
 
 .empty {
   color: #a8a29e;
-  font-size: 0.95rem;
+  font-size: 16px;
   padding: 8px 0;
 }
