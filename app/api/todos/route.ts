@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  countChildren,
+  // countChildren,
   deleteTodo,
   insertTodo,
   listTodos,
   markParentDoneIfChildrenDone,
   updateTodo,
 } from "@/lib/db";
-import { decomposeTodo, shouldSkipDecompose } from "@/lib/ai";
+// import { decomposeTodo, shouldSkipDecompose } from "@/lib/ai";
 import { jsonError } from "@/lib/errors";
 
 export async function GET() {
@@ -34,11 +34,11 @@ export async function POST(req: NextRequest) {
     }
 
     const created = [];
-    const decomposeNotes: {
-      title: string;
-      status: "skipped" | "split" | "kept" | "error";
-      reason: string;
-    }[] = [];
+    // const decomposeNotes: {
+    //   title: string;
+    //   status: "skipped" | "split" | "kept" | "error";
+    //   reason: string;
+    // }[] = [];
 
     for (const title of cleaned) {
       const todo = await insertTodo({
@@ -52,69 +52,71 @@ export async function POST(req: NextRequest) {
             : null,
       });
 
-      const childCount = await countChildren(todo.id);
-      const gate = shouldSkipDecompose({
-        title: todo.title,
-        notes: todo.notes,
-        estimate_minutes: todo.estimate_minutes,
-        childCount,
-      });
-
-      if (gate.skip) {
-        decomposeNotes.push({
-          title: todo.title,
-          status: "skipped",
-          reason: gate.reason,
-        });
-      } else {
-        try {
-          const result = await decomposeTodo({
-            title: todo.title,
-            notes: todo.notes,
-            estimate_minutes: todo.estimate_minutes,
-            importance: todo.importance,
-          });
-          if (result.shouldSplit && result.subtasks.length >= 2) {
-            for (const st of result.subtasks.slice(0, 5)) {
-              await insertTodo({
-                title: st.title,
-                importance: Math.max(
-                  todo.importance,
-                  Math.min(5, st.importance ?? todo.importance),
-                ),
-                estimate_minutes: st.estimateMinutes ?? null,
-                parent_id: todo.id,
-              });
-            }
-            decomposeNotes.push({
-              title: todo.title,
-              status: "split",
-              reason: result.reason || `added ${result.subtasks.length} subtasks`,
-            });
-          } else {
-            decomposeNotes.push({
-              title: todo.title,
-              status: "kept",
-              reason: result.reason || "model kept as a single task",
-            });
-          }
-        } catch (decomposeErr) {
-          console.error("[api/todos] decompose failed (todo kept)", decomposeErr);
-          decomposeNotes.push({
-            title: todo.title,
-            status: "error",
-            reason:
-              decomposeErr instanceof Error
-                ? decomposeErr.message
-                : "decompose failed",
-          });
-        }
-      }
+      // AI task split — paused for now (re-enable with import above)
+      // const childCount = await countChildren(todo.id);
+      // const gate = shouldSkipDecompose({
+      //   title: todo.title,
+      //   notes: todo.notes,
+      //   estimate_minutes: todo.estimate_minutes,
+      //   childCount,
+      // });
+      //
+      // if (gate.skip) {
+      //   decomposeNotes.push({
+      //     title: todo.title,
+      //     status: "skipped",
+      //     reason: gate.reason,
+      //   });
+      // } else {
+      //   try {
+      //     const result = await decomposeTodo({
+      //       title: todo.title,
+      //       notes: todo.notes,
+      //       estimate_minutes: todo.estimate_minutes,
+      //       importance: todo.importance,
+      //     });
+      //     if (result.shouldSplit && result.subtasks.length >= 2) {
+      //       for (const st of result.subtasks.slice(0, 5)) {
+      //         await insertTodo({
+      //           title: st.title,
+      //           importance: Math.max(
+      //             todo.importance,
+      //             Math.min(5, st.importance ?? todo.importance),
+      //           ),
+      //           estimate_minutes: st.estimateMinutes ?? null,
+      //           parent_id: todo.id,
+      //         });
+      //       }
+      //       decomposeNotes.push({
+      //         title: todo.title,
+      //         status: "split",
+      //         reason: result.reason || `added ${result.subtasks.length} subtasks`,
+      //       });
+      //     } else {
+      //       decomposeNotes.push({
+      //         title: todo.title,
+      //         status: "kept",
+      //         reason: result.reason || "model kept as a single task",
+      //       });
+      //     }
+      //   } catch (decomposeErr) {
+      //     console.error("[api/todos] decompose failed (todo kept)", decomposeErr);
+      //     decomposeNotes.push({
+      //       title: todo.title,
+      //       status: "error",
+      //       reason:
+      //         decomposeErr instanceof Error
+      //           ? decomposeErr.message
+      //           : "decompose failed",
+      //     });
+      //   }
+      // }
       created.push(todo);
     }
 
     const todos = await listTodos();
-    return NextResponse.json({ created, todos, decompose: decomposeNotes });
+    return NextResponse.json({ created, todos });
+    // return NextResponse.json({ created, todos, decompose: decomposeNotes });
   } catch (e) {
     return jsonError(e);
   }

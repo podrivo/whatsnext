@@ -73,16 +73,18 @@ export default function HomePage() {
       if (!res.ok) throw new Error(formatApiError(data, "Add failed"));
       setTodos(data.todos ?? []);
       setDraft("");
-      if (Array.isArray(data.decompose) && data.decompose.length > 0) {
-        const summary = data.decompose
-          .map(
-            (d: { title: string; status: string; reason: string }) =>
-              `“${d.title}”: ${d.status} — ${d.reason}`,
-          )
-          .join("\n");
-        setError(null);
-        setInfo(summary);
-      }
+      setInfo(null);
+      // AI decompose banner — paused with server-side split
+      // if (Array.isArray(data.decompose) && data.decompose.length > 0) {
+      //   const summary = data.decompose
+      //     .map(
+      //       (d: { title: string; status: string; reason: string }) =>
+      //         `“${d.title}”: ${d.status} — ${d.reason}`,
+      //     )
+      //     .join("\n");
+      //   setError(null);
+      //   setInfo(summary);
+      // }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Add failed");
     } finally {
