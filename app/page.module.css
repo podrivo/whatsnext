@@ -49,6 +49,7 @@
 
 .primary,
 .secondary,
+.edit,
 .danger {
   font: inherit;
   font-size: 0.95rem;
@@ -75,10 +76,15 @@
   color: #1c1917;
 }
 
+.itemActions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.edit,
 .danger {
   background: transparent;
-  border-color: #fecaca;
-  color: #b91c1c;
   padding: 4px 8px;
   font-size: 0.8rem;
   opacity: 0;
@@ -86,13 +92,26 @@
   transition: opacity 0.12s ease;
 }
 
+.edit {
+  border-color: #d6d3d1;
+  color: #44403c;
+}
+
+.danger {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.item:hover .edit,
 .item:hover .danger,
+.item:focus-within .edit,
 .item:focus-within .danger {
   opacity: 1;
   pointer-events: auto;
 }
 
 @media (hover: none) {
+  .edit,
   .danger {
     opacity: 1;
     pointer-events: auto;
@@ -197,6 +216,17 @@
 }
 
 .itemTitle {
+  color: #1c1917;
+  line-height: 1.35;
+}
+
+.itemTitleInput {
+  font: inherit;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #d6d3d1;
+  border-radius: 6px;
+  background: #fff;
   color: #1c1917;
   line-height: 1.35;
 }

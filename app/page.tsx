@@ -128,6 +128,26 @@ export default function HomePage() {
     }
   }
 
+  async function renameTodo(id: string, title: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/todos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, title }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(formatApiError(data, "Rename failed"));
+      setTodos(data.todos ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rename failed");
+      throw err;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function planAction(action: "done" | "refresh") {
     setBusy(true);
     setError(null);
@@ -236,6 +256,7 @@ export default function HomePage() {
             busy={busy}
             onToggle={toggleDone}
             onRemove={removeTodo}
+            onRename={renameTodo}
           />
         ))}
       </ul>
@@ -270,70 +291,158 @@ function TodoBranch({
   busy,
   onToggle,
   onRemove,
+  onRename,
 }: {
   todo: Todo;
   childTodos: Todo[];
   busy: boolean;
   onToggle: (t: Todo) => void;
   onRemove: (id: string) => void;
+  onRename: (id: string, title: string) => Promise<void>;
 }) {
   return (
     <>
-      <li
-        className={`${styles.item} ${todo.is_done ? styles.itemDone : ""}`}
-      >
-        <input
-          className={styles.check}
-          type="checkbox"
-          checked={todo.is_done}
-          disabled={busy}
-          onChange={() => onToggle(todo)}
-        />
-        <div className={styles.itemBody}>
-          <div className={styles.itemTitle}>{todo.title}</div>
-          {todo.estimate_minutes != null && (
-            <div className={styles.itemMeta}>~{todo.estimate_minutes} min</div>
-          )}
-        </div>
-        <button
-          type="button"
-          className={styles.danger}
-          disabled={busy}
-          onClick={() => onRemove(todo.id)}
-        >
-          Delete
-        </button>
-      </li>
+      <TodoRow
+        todo={todo}
+        busy={busy}
+        onToggle={onToggle}
+        onRemove={onRemove}
+        onRename={onRename}
+      />
       {childTodos.map((child) => (
-        <li
+        <TodoRow
           key={child.id}
-          className={`${styles.item} ${styles.child} ${child.is_done ? styles.itemDone : ""}`}
-        >
+          todo={child}
+          busy={busy}
+          className={styles.child}
+          onToggle={onToggle}
+          onRemove={onRemove}
+          onRename={onRename}
+        />
+      ))}
+    </>
+  );
+}
+
+function TodoRow({
+  todo,
+  busy,
+  className,
+  onToggle,
+  onRemove,
+  onRename,
+}: {
+  todo: Todo;
+  busy: boolean;
+  className?: string;
+  onToggle: (t: Todo) => void;
+  onRemove: (id: string) => void;
+  onRename: (id: string, title: string) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(todo.title);
+
+  useEffect(() => {
+    if (!editing) setTitleDraft(todo.title);
+  }, [todo.title, editing]);
+
+  async function save() {
+    const next = titleDraft.trim();
+    if (!next) {
+      setTitleDraft(todo.title);
+      setEditing(false);
+      return;
+    }
+    if (next === todo.title) {
+      setEditing(false);
+      return;
+    }
+    try {
+      await onRename(todo.id, next);
+      setEditing(false);
+    } catch {
+      // keep editing; error shown by parent
+    }
+  }
+
+  function cancel() {
+    setTitleDraft(todo.title);
+    setEditing(false);
+  }
+
+  return (
+    <li
+      className={`${styles.item} ${todo.is_done && !editing ? styles.itemDone : ""} ${className ?? ""}`}
+    >
+      <input
+        className={styles.check}
+        type="checkbox"
+        checked={todo.is_done}
+        disabled={busy || editing}
+        onChange={() => onToggle(todo)}
+      />
+      <div className={styles.itemBody}>
+        {editing ? (
           <input
-            className={styles.check}
-            type="checkbox"
-            checked={child.is_done}
+            className={styles.itemTitleInput}
+            value={titleDraft}
+            autoFocus
             disabled={busy}
-            onChange={() => onToggle(child)}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void save();
+              }
+              if (e.key === "Escape") cancel();
+            }}
           />
-          <div className={styles.itemBody}>
-            <div className={styles.itemTitle}>{child.title}</div>
-            {child.estimate_minutes != null && (
-              <div className={styles.itemMeta}>
-                ~{child.estimate_minutes} min
-              </div>
-            )}
-          </div>
+        ) : (
+          <div className={styles.itemTitle}>{todo.title}</div>
+        )}
+        {!editing && todo.estimate_minutes != null && (
+          <div className={styles.itemMeta}>~{todo.estimate_minutes} min</div>
+        )}
+      </div>
+      {editing ? (
+        <div className={styles.itemActions}>
+          <button
+            type="button"
+            className={styles.edit}
+            disabled={busy}
+            onClick={() => void save()}
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            className={styles.edit}
+            disabled={busy}
+            onClick={cancel}
+          >
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <div className={styles.itemActions}>
+          <button
+            type="button"
+            className={styles.edit}
+            disabled={busy}
+            onClick={() => setEditing(true)}
+          >
+            Edit
+          </button>
           <button
             type="button"
             className={styles.danger}
             disabled={busy}
-            onClick={() => onRemove(child.id)}
+            onClick={() => onRemove(todo.id)}
           >
             Delete
           </button>
-        </li>
-      ))}
-    </>
+        </div>
+      )}
+    </li>
   );
 }
