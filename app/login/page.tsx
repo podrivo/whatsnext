@@ -2,18 +2,19 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import styles from "../page.module.css";
+import styles from "./login.module.css";
 
 export default function LoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [wrong, setWrong] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
-    setError(null);
+    setWrong(false);
     try {
       const res = await fetch("/api/login", {
         method: "POST",
@@ -21,41 +22,53 @@ export default function LoginPage() {
         body: JSON.stringify({ password }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error || "Login failed");
+        setWrong(true);
         return;
       }
       router.replace("/");
       router.refresh();
     } catch {
-      setError("Network error");
+      setWrong(true);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <main className={styles.main}>
-      <p className={styles.eyebrow}>WhatsNext</p>
-      <h1 className={styles.title}>Sign in</h1>
-      <p className={styles.lede}>Private daily coach. Password required.</p>
-      <form className={styles.form} onSubmit={onSubmit}>
-        <label className={styles.label}>
-          Password
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={busy}
-            required
+    <main className={styles.gate}>
+      <form
+        className={`${styles.field} ${wrong ? styles.wrong : ""}`}
+        onSubmit={onSubmit}
+        onAnimationEnd={() => setWrong(false)}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <rect
+            x="5"
+            y="11"
+            width="14"
+            height="10"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
           />
-        </label>
-        {error && <p className={styles.error}>{error}</p>}
-        <button className={styles.primary} type="submit" disabled={busy}>
-          {busy ? "…" : "Enter"}
-        </button>
+          <path
+            d="M8 11V7a4 4 0 0 1 8 0v4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+        <input
+          type="password"
+          aria-label="Password"
+          autoFocus
+          autoComplete="current-password"
+          value={password}
+          readOnly={busy}
+          onChange={(e) => setPassword(e.target.value)}
+        />
       </form>
     </main>
   );
