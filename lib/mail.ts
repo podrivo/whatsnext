@@ -24,11 +24,9 @@ export async function sendDailyEmail(opts: {
 
   const html = `
     <div style="font-family: system-ui, sans-serif; line-height: 1.5; color: #111;">
-      <p style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #666;">WhatsNext</p>
-      <h1 style="font-size: 22px; margin: 8px 0 12px;">${escapeHtml(opts.plan.headline)}</h1>
-      <p><strong>${escapeHtml(title)}</strong>${estimate ? ` · ${escapeHtml(estimate)}` : ""}</p>
-      <p style="color: #444;">${escapeHtml(opts.plan.rationale)}</p>
-      <p style="font-size: 13px; color: #888;">Reply to this email: <em>skip</em> / <em>too easy</em> / anything → new task; <em>done</em> → marks current done, then new task.</p>
+      <h1 style="font-size: 22px; margin: 0 0 16px;">${escapeHtml(title)}${estimate ? ` · ${escapeHtml(estimate)}` : ""}</h1>
+      <p style="font-size: 13px; color: #888; margin: 0 0 4px;"><em>skip</em> / <em>too easy</em> / anything → new task</p>
+      <p style="font-size: 13px; color: #888; margin: 0 0 16px;"><em>done</em> → marks current done, then new task</p>
       ${link}
     </div>
   `.trim();
