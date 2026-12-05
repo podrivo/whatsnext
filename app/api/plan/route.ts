@@ -1,25 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getPlan,
+  getTodo,
   listOpenTodos,
   upsertPlan,
-  getTodo,
   updateTodo,
 } from "@/lib/db";
-import { recommendNext } from "@/lib/ai";
+import { computeAndStore, loadTodayPlan } from "@/lib/plan";
 import { todayKey } from "@/lib/day";
 import { jsonError } from "@/lib/errors";
 
 export async function GET() {
   try {
-    const day = todayKey();
-    let plan = await getPlan(day);
-    if (!plan) {
-      plan = await computeAndStore(false);
-    }
-    const todo = plan.recommended_todo_id
-      ? await getTodo(plan.recommended_todo_id)
-      : null;
+    const { plan, todo, day } = await loadTodayPlan();
     return NextResponse.json({ plan, todo, day });
   } catch (e) {
     return jsonError(e);
@@ -66,22 +59,4 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     return jsonError(e);
   }
-}
-
-async function computeAndStore(force: boolean) {
-  const day = todayKey();
-  if (!force) {
-    const existing = await getPlan(day);
-    if (existing) return existing;
-  }
-  const open = await listOpenTodos();
-  const rec = await recommendNext(open);
-  return upsertPlan({
-    day,
-    recommended_todo_id: rec.todoId,
-    headline: rec.headline,
-    rationale: rec.rationale,
-    context_summary: rec.contextSummary,
-    email_id: null,
-  });
 }

@@ -17,21 +17,16 @@ export default function HomePage() {
 
   const load = useCallback(async () => {
     try {
-      const [todosRes, planRes] = await Promise.all([
-        fetch("/api/todos"),
-        fetch("/api/plan"),
-      ]);
-      if (todosRes.status === 401 || planRes.status === 401) {
+      const res = await fetch("/api/bootstrap");
+      if (res.status === 401) {
         router.replace("/login");
         return;
       }
-      const todosData = await todosRes.json();
-      const planData = await planRes.json();
-      if (!todosRes.ok) throw new Error(formatApiError(todosData, "Todos failed"));
-      if (!planRes.ok) throw new Error(formatApiError(planData, "Plan failed"));
-      setTodos(todosData.todos ?? []);
-      setPlan(planData.plan ?? null);
-      setPlanTodo(planData.todo ?? null);
+      const data = await res.json();
+      if (!res.ok) throw new Error(formatApiError(data, "Load failed"));
+      setTodos(data.todos ?? []);
+      setPlan(data.plan ?? null);
+      setPlanTodo(data.todo ?? null);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Load failed");
     } finally {

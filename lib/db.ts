@@ -26,7 +26,6 @@ function throwIf(error: { message: string; code?: string; details?: string; hint
 }
 
 export async function listTodos(): Promise<Todo[]> {
-  await deleteStaleDoneTodos();
   const { data, error } = await db()
     .from("todos")
     .select("*")

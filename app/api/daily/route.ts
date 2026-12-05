@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkCronAuth } from "@/lib/auth";
-import { getPlan, getTodo, listOpenTodos, upsertPlan } from "@/lib/db";
+import {
+  deleteStaleDoneTodos,
+  getPlan,
+  getTodo,
+  listOpenTodos,
+  upsertPlan,
+} from "@/lib/db";
 import { recommendNext } from "@/lib/ai";
 import { todayKey } from "@/lib/day";
 import { sendDailyEmail } from "@/lib/mail";
@@ -19,6 +25,8 @@ export async function POST(req: NextRequest) {
         .json()
         .then((b: { force?: boolean }) => b?.force === true)
         .catch(() => false));
+
+    await deleteStaleDoneTodos();
 
     const day = todayKey();
     let plan = await getPlan(day);
