@@ -445,21 +445,27 @@ function TodoRow({
         <div className={styles.itemActions}>
           <button
             type="button"
-            className={`${styles.edit} ${styles.withIcon}`}
+            className={
+              todo.is_done
+                ? styles.edit
+                : `${styles.primary} ${styles.withIcon}`
+            }
             disabled={busy}
             onClick={() => onToggle(todo)}
           >
-            {todo.is_done ? "Undo" : "Mark as done"}
+            {todo.is_done ? "Undo" : "Done"}
             {!todo.is_done && <CheckIcon />}
           </button>
-          <button
-            type="button"
-            className={styles.edit}
-            disabled={busy}
-            onClick={() => setEditing(true)}
-          >
-            Edit
-          </button>
+          {!todo.is_done && (
+            <button
+              type="button"
+              className={styles.edit}
+              disabled={busy}
+              onClick={() => setEditing(true)}
+            >
+              Edit
+            </button>
+          )}
           <button
             type="button"
             className={styles.danger}
