@@ -181,7 +181,7 @@ export default function HomePage() {
   return (
     <main className={styles.main}>
       <div className={styles.topBar}>
-        <p className={styles.eyebrow}>WhatsNext</p>
+        <p className={styles.eyebrow}>What's next?</p>
         <button type="button" className={styles.linkBtn} onClick={logout}>
           Log out
         </button>
@@ -196,7 +196,6 @@ export default function HomePage() {
         ) : plan ? (
           <>
             <h2 className={styles.headline}>{plan.headline}</h2>
-            <p className={styles.rationale}>{displayRationale(plan.rationale)}</p>
             {planTodo?.estimate_minutes != null && (
               <p className={styles.meta}>~{planTodo.estimate_minutes} min</p>
             )}
@@ -227,15 +226,14 @@ export default function HomePage() {
         )}
       </section>
 
-      <h2 className={styles.sectionTitle}>Todos</h2>
       <form className={styles.form} onSubmit={addTodos}>
         <label className={styles.label}>
-          Add or paste (one per line)
+          One item per line:
           <textarea
             className={styles.textarea}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={"Ship weekly update\nCall dentist\n…"}
+            placeholder="Type here"
             disabled={busy}
           />
         </label>
@@ -272,17 +270,6 @@ function formatApiError(
   if (data.code) parts.push(`(${data.code})`);
   if (data.detail) parts.push(data.detail);
   return parts.join(" — ");
-}
-
-function displayRationale(text: string): string {
-  if (
-    /\b(workHours|importance|candidates|todoId|fallback|parent_id|estimate_minutes|Highest importance)\b/i.test(
-      text,
-    )
-  ) {
-    return "A clear next step you can make progress on now.";
-  }
-  return text;
 }
 
 function TodoBranch({

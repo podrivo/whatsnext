@@ -249,7 +249,7 @@ export async function recommendNext(
     return {
       todoId: null,
       headline: "Inbox zero",
-      rationale: "No open todos. Add something or enjoy the gap.",
+      rationale: "",
       contextSummary,
     };
   }
@@ -262,11 +262,10 @@ export async function recommendNext(
     .join("\n");
 
   const prompt = `Pick the single best next todo for right now.
-Return ONLY JSON: {"todoId":string,"headline":string,"rationale":string}
+Return ONLY JSON: {"todoId":string,"headline":string}
 
 headline: short human title (can match the todo title).
-rationale: 1–2 friendly sentences to the user about why this is a good next step now.
-Write like a calm coach. Never mention internal fields, variable names, scores, flags, or system context (no "importance", "workHours", "candidates", "child task", "fallback").
+Never mention internal fields, variable names, scores, flags, or system context (no "importance", "workHours", "candidates", "child task", "fallback").
 
 Prefer higher priority, concrete child tasks over vague parents, and work-ish tasks during work hours.
 Context: ${contextSummary}
@@ -278,16 +277,13 @@ ${list}`;
     const parsed = parseJson<{
       todoId?: string;
       headline?: string;
-      rationale?: string;
     }>(text, {});
     const match = candidates.find((t) => t.id === parsed.todoId);
     if (match) {
       return {
         todoId: match.id,
         headline: parsed.headline?.trim() || match.title,
-        rationale: humanizeRationale(
-          parsed.rationale?.trim() || "A clear next step you can finish soon.",
-        ),
+        rationale: "",
         contextSummary,
       };
     }
@@ -301,20 +297,9 @@ ${list}`;
   return {
     todoId: fallback.id,
     headline: fallback.title,
-    rationale: "A solid next step from your open list.",
+    rationale: "",
     contextSummary,
   };
-}
-
-function humanizeRationale(text: string): string {
-  if (
-    /\b(workHours|importance|candidates|todoId|fallback|parent_id|estimate_minutes)\b/i.test(
-      text,
-    )
-  ) {
-    return "A clear next step you can make progress on now.";
-  }
-  return text;
 }
 
 function parseJson<T>(text: string, fallback: T): T {
