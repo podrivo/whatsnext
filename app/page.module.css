@@ -53,6 +53,16 @@
   cursor: pointer;
 }
 
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
 .primary {
   background: #1c1917;
   color: #fafaf9;

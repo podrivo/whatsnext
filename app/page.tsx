@@ -200,11 +200,12 @@ export default function HomePage() {
             <div className={styles.row}>
               <button
                 type="button"
-                className={styles.primary}
+                className={`${styles.primary} ${styles.withIcon}`}
                 disabled={busy || !planTodo}
                 onClick={() => planAction("done")}
               >
-                Done
+                Mark as done
+                <CheckIcon />
               </button>
             </div>
           </>
@@ -266,6 +267,27 @@ function formatApiError(
   if (data.code) parts.push(`(${data.code})`);
   if (data.detail) parts.push(data.detail);
   return parts.join(" — ");
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      className={styles.icon}
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3.5 8.5 6.5 11.5 12.5 4.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 function TodoBranch({
@@ -423,11 +445,12 @@ function TodoRow({
         <div className={styles.itemActions}>
           <button
             type="button"
-            className={styles.edit}
+            className={`${styles.edit} ${styles.withIcon}`}
             disabled={busy}
             onClick={() => onToggle(todo)}
           >
-            {todo.is_done ? "Undo" : "Done"}
+            {todo.is_done ? "Undo" : "Mark as done"}
+            {!todo.is_done && <CheckIcon />}
           </button>
           <button
             type="button"
