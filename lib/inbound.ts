@@ -88,7 +88,7 @@ export function classifyReply(text: string): "done" | "skip" | "ignore" {
   ) {
     return "done";
   }
-  // "too easy", "skip", "another", or any other reply → new suggestion
+  // "not today", "skip", "too easy", or any other reply → keep task, new suggestion
   return "skip";
 }
 
