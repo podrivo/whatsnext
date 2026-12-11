@@ -162,6 +162,18 @@ export async function getPlan(day: string): Promise<DailyPlan | null> {
   return data as DailyPlan | null;
 }
 
+/** Most recent daily plan by calendar day (any day). */
+export async function getLatestPlan(): Promise<DailyPlan | null> {
+  const { data, error } = await db()
+    .from("daily_plans")
+    .select("*")
+    .order("day", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  throwIf(error);
+  return data as DailyPlan | null;
+}
+
 export async function upsertPlan(
   plan: Omit<DailyPlan, "created_at"> & { created_at?: string },
 ): Promise<DailyPlan> {

@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkCronAuth } from "@/lib/auth";
-import {
-  deleteStaleDoneTodos,
-  getPlan,
-  getTodo,
-  listOpenTodos,
-  upsertPlan,
-} from "@/lib/db";
-import { recommendNext } from "@/lib/ai";
-import { todayKey } from "@/lib/day";
+import { deleteStaleDoneTodos, getTodo, upsertPlan } from "@/lib/db";
+import { computeAndStore } from "@/lib/plan";
 import { sendDailyEmail } from "@/lib/mail";
 import { jsonError } from "@/lib/errors";
 
@@ -28,20 +21,8 @@ export async function POST(req: NextRequest) {
 
     await deleteStaleDoneTodos();
 
-    const day = todayKey();
-    let plan = await getPlan(day);
-    if (!plan) {
-      const open = await listOpenTodos();
-      const rec = await recommendNext(open);
-      plan = await upsertPlan({
-        day,
-        recommended_todo_id: rec.todoId,
-        headline: rec.headline,
-        rationale: rec.rationale,
-        context_summary: rec.contextSummary,
-        email_id: null,
-      });
-    }
+    // Sticky: same open recommendation until reply / refresh / done
+    let plan = await computeAndStore(false);
 
     const todo = plan.recommended_todo_id
       ? await getTodo(plan.recommended_todo_id)
